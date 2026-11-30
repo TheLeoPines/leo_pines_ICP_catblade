@@ -29,3 +29,8 @@ PLAYER_HP=100
 MOB_HIT_RECT = pg.Rect(0,0, TILESIZE-5, TILESIZE-5)
 MOB_HP=100
 MOB_LAUNCH_SPEED=10
+
+#Projectile settings
+BLADE_SPEED=20
+BLADE_DMG=20
+BLADE_COOLDOWN=2000 #2 second cooldown should be sufficient in between shots

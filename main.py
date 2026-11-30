@@ -27,14 +27,14 @@ GOALS: To win a battle vs a variety of cat vs. cat
 RULES: You cannot go through walls, you cannot control the movement of the cat, you must bounce between walls, 
 and lastly cats must take dmg and the cats must collide eventually.
 
-FEEDBACK: Will pause the game and potray winning animation once player's health reach 0.
+FEEDBACK: Will pause the game and potray winning animation or losing animation once the player or mob gets less than or equal to 0 hp.
  Will show score ontop before next game begins. Game will end once a player reaches a specific score.
 
-FREEDOM: You can go any direction you want and choose any cat you want 
+FREEDOM: You can go any direction you want and choose any cat you want and shoot your blade whenever you want 
 (without any pay wall or experience behind it). The game is free to access.
 
-DESIGN GOALS: A mouse controlled aim indicator, a one time launch per round mechanism, Ricochet physics(like the DVD animation or ball vs ball),
-and a health/damage system with a match ending animation or cutscene.
+DESIGN GOALS: A mouse controlled aim indicator, a one time launch per round and shoot projectiles mechanism,
+ricochet physics(like the DVD animation or ball vs ball), and a health/damage system with a match ending animation or cutscene.
 
 
 '''
@@ -52,6 +52,7 @@ class Game:
         self.clock=pg.time.Clock()
         self.high_score=0
         self.score=0
+
     #Loads external game files like images and audios and etc...
     def load_data(self,map):
         self.game_dir=path.dirname(__file__)
@@ -88,6 +89,7 @@ class Game:
         self.all_mobs=pg.sprite.Group()
         self.all_coins = pg.sprite.Group()
         self.all_particles=pg.sprite.Group()
+        self.all_blades=pg.sprite.Group()
     
       
 #Enumarating from map to titles to make player and walls as a tile.
@@ -143,6 +145,10 @@ class Game:
             if event.type==pg.MOUSEBUTTONDOWN and event.button==1:
                 mouse_pos=pg.mouse.get_pos()
                 self.player.launch(mouse_pos)
+
+            #Checks if player can shoot and only can space bar will work (You can't aim the projectile)
+            if event.type==pg.KEYDOWN and event.key==pg.K_SPACE:
+                self.player.shoot_blade()
             
     #Text attributes
     def draw_text(self,text,size,color,x,y):

@@ -76,6 +76,7 @@ class Player(Sprite):
         self.launched=False #So when player initialized it is not launched yet
         self.hp=PLAYER_HP #Gives player health when initialized
         self.last_hit=0 #Cooldown to prevent hit lasting forever,depleting the sprites hp.
+        self.last_blade=0 #Timer for projectile so you can't spam it.
         print('player instantiated')
         print(self.pos)
         # self.vx, self.vy=0,0
@@ -139,6 +140,19 @@ class Player(Sprite):
                 print(aim_dir)#debugged aim_dir
                 self.vel=aim_dir*PLAYER_LAUNCH_SPEED 
                 self.launched=True
+    #Adding a shoot method to calculate when it can shoot (like launch method) but time/cooldown is a factor now
+    def shoot_blade(self):
+        now=pg.time.get_ticks()
+        #Only works once worked and cooldown finished
+        if self.launched and now-self.last_blade>BLADE_COOLDOWN:
+            if self.vel.length()>0:
+                self.last_blade=now
+                #Fires exact direction the cat is moving
+                Blade(self.game, self.pos.x, self.pos.y, self.vel.normalize())
+                #Sound soon
+
+
+
 
     #Giving the image animation (cycling)
     def animate(self):
@@ -152,6 +166,7 @@ class Player(Sprite):
             self.image = self.idle_frames[self.current_frame]
             self.rect = self.image.get_rect()
             self.rect.center=center
+
     #Position of spritesheet (spritesheet is incomplete right now so this is a place holder for player only)
     def load_images(self):
         self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
@@ -426,8 +441,42 @@ class Mob(Sprite):
         self.hit_rect.centery = self.pos.y
         collide_with_walls(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
-            
-        
+
+#Asked Gemini how I would structure a sprite that will have cooldown and become a projectile and reccomened me to make a class with my desires attributes
+# I basically copied everything the particle class had but changed it to fit the desires attributes and physics for my blade to become a projectile.
+class Blade(Sprite):
+    def __init__(self, game, x, y, direction):
+        self.groups=game.all_sprites, game.all_blades
+        Sprite.__init__(self, self.groups)#To load sprite when game starts
+        self.game=game
+        #Image for projectiles are not ready for now so this will be a place holder
+        self.image=pg.Surface((10,10))
+        self.image.fill(YELLOW)
+        self.rect=self.image.get_rect()
+        self.pos=vec(x, y)
+        self.vel=direction*BLADE_SPEED
+        self.rect.center=self.pos
+
+    #To call specifically in blade class
+    def update(self):
+        self.pos+=self.vel
+        self.rect.center=self.pos
+
+        #Disseapers if it hits the walls
+        if pg.sprite.spritecollide(self, self.game.all_walls, False):
+            self.kill()
+
+        #Deals damage and disseapers if it hits the enemy (which is mob).
+        mob_hits=pg.sprite.spritecollide(self, self.game.all_mobs, False)
+        if mob_hits:
+            mob_hits[0].hp-=BLADE_DMG
+
+            if mob_hits[0].hp<=0:
+                mob_hits[0].kill()
+            self.kill()
+
+
+
 
          
     
