@@ -30,6 +30,7 @@ def collide_with_walls(sprite,group,dir):
                 sprite.pos.x=hits[0].rect.right+sprite.hit_rect.width/2
             sprite.vel.x*=-1 #To bounce the player horizontally once colliding
             sprite.hit_rect.centerx=sprite.pos.x
+            sprite.game.wall_snd.play()#Music when collided with wall in x direction
 
     #Checking for y collision 
     if dir=='y':
@@ -46,7 +47,7 @@ def collide_with_walls(sprite,group,dir):
                 sprite.pos.y = hits[0].rect.bottom + sprite.hit_rect.height / 2
             sprite.vel.y*=-1 #To bounce player vertically
             sprite.hit_rect.centery = sprite.pos.y
-        
+            sprite.game.wall_snd.play()#Music when collided with wall in y direction
 
 #The Player class to call it in main.py to produce a player sprite
 class Player(Sprite):
@@ -140,6 +141,7 @@ class Player(Sprite):
                 print(aim_dir)#debugged aim_dir
                 self.vel=aim_dir*PLAYER_LAUNCH_SPEED 
                 self.launched=True
+                self.game.launch_snd.play() #When launched once it will play sound
     #Adding a shoot method to calculate when it can shoot (like launch method) but time/cooldown is a factor now
     def shoot_blade(self):
         now=pg.time.get_ticks()
@@ -149,7 +151,7 @@ class Player(Sprite):
                 self.last_blade=now
                 #Fires exact direction the cat is moving
                 Blade(self.game, self.pos.x, self.pos.y, self.vel.normalize())
-                #Sound soon
+                self.game.shoot_snd.play() #When blade is shot it plays sound
 
 
 

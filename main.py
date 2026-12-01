@@ -60,8 +60,9 @@ class Game:
         self.img_dir=path.join(self.game_dir, 'images')
         #Sound handling
         self.snd_dir=path.join(self.game_dir,'audio')
-        self.pickup_snd=pg.mixer.Sound(path.join(self.snd_dir,"picked_coin_audio.wav"))
-        self.jump_sound=pg.mixer.Sound(path.join(self.snd_dir,"jump_audio.mp3"))
+        self.wall_snd=pg.mixer.Sound(path.join(self.snd_dir,"Collide_with_wall_sound.mp3"))
+        self.launch_snd=pg.mixer.Sound(path.join(self.snd_dir,"Launching_sound.mp3"))
+        self.shoot_snd=pg.mixer.Sound(path.join(self.snd_dir,"Shooting_sound.mp3"))
         self.map=Map(path.join(self.game_dir,map))
         #Tries to open a new file unless already made
         try:
@@ -108,7 +109,7 @@ class Game:
                 if tile=='P':
                     self.player=Player(self,col, row)#For player is map
         #Background music
-        pg.mixer.music.load(path.join(self.snd_dir,"background_audio.wav"))
+        pg.mixer.music.load(path.join(self.snd_dir,"Background_audio.wav"))
         pg.mixer.music.play(loops=-1)
 
 

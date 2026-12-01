@@ -2,7 +2,7 @@ import pygame as pg #Importing pygame as "pg"
 #Constants used throughout all the other files to make the game
 WIDTH=1024
 HEIGHT=768
-TITLE="Best game ever!!!"
+TITLE="Cat Blade"
 TILESIZE=32
 FPS=30
 COLLISION_DMG=25
@@ -30,7 +30,7 @@ MOB_HIT_RECT = pg.Rect(0,0, TILESIZE-5, TILESIZE-5)
 MOB_HP=100
 MOB_LAUNCH_SPEED=10
 
-#Projectile settings
+#Blade settings
 BLADE_SPEED=20
 BLADE_DMG=20
 BLADE_COOLDOWN=2000 #2 second cooldown should be sufficient in between shots
