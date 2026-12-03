@@ -21,10 +21,10 @@ class Spritesheet:
     def __init__(self,filename):
         self.spritesheet=pg.image.load(filename).convert()
     #Crops sprite sheet and returns a single frame to slice it in sprite.py
-    def get_image(self,x,y,width,height):
+    def get_image(self,x,y,width,height,scale):  #so 6 positional arguments can be given for spritesheet
         image=pg.Surface((width,height))
         image.blit(self.spritesheet,(0,0),(x,y,width,height))
-        new_image=pg.transform.scale(image, (width,height))
+        new_image=pg.transform.scale(image, (width*scale,height*scale)) #To actual make the sprite bigger
         image=new_image
         image.set_colorkey(BLACK) # I asked Gemini how to make the sprites image transparent in pygame and this is what it mainly reccomened me to use
         return image

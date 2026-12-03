@@ -59,7 +59,7 @@ class Player(Sprite):
         self.spritesheet=Spritesheet(path.join(self.game.img_dir,"catblade_spritesheet.png"))
         self.load_images() #To load images, literally
         self.image=pg.Surface((TILESIZE,TILESIZE))
-        self.image=self.spritesheet.get_image(0,0,TILESIZE,TILESIZE) #Getting the image
+        self.image=self.spritesheet.get_image(0,0,TILESIZE,TILESIZE,CAT_SCALE) #Getting the image
         self.image.set_colorkey(BLACK)
         # self.image.fill(WHITE)
         self.rect=self.image.get_rect()
@@ -171,8 +171,8 @@ class Player(Sprite):
 
     #Position of spritesheet 
     def load_images(self):
-        self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE), #defines spritesheet
-                            self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE) #defines spritesheet
+        self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE,CAT_SCALE), #defines spritesheet
+                            self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE,CAT_SCALE) #defines spritesheet
                             ]
         
     #Gives player ability to jump on certain conditions (jump not needed for my game)
@@ -282,7 +282,8 @@ class Wall(Sprite):
             Sprite.__init__(self, self.groups)
             self.game=game
             self.image=pg.Surface((TILESIZE,TILESIZE))
-            self.image.fill(BLUE)
+            self.image.fill(WALL_COLOR)
+            pg.draw.rect(self.image, WALL_BORDOR,(0,0,TILESIZE,TILESIZE),2) #Draws specifically on the bordor of the wall and colors it.
             self.rect=self.image.get_rect()
             self.vx, self.vy=0,0
             self.x=x*TILESIZE
@@ -399,8 +400,8 @@ class Mob(Sprite):
             
     #Gets the animations from the spritesheet
     def load_images(self):
-        self.idle_frames = [self.mobcat.get_image(0,TILESIZE,TILESIZE, TILESIZE), #Defines spritesheet
-                            self.mobcat.get_image(TILESIZE,TILESIZE,TILESIZE, TILESIZE) #Defines spritesheet
+        self.idle_frames = [self.mobcat.get_image(0,TILESIZE,TILESIZE, TILESIZE,CAT_SCALE), #Defines spritesheet
+                            self.mobcat.get_image(TILESIZE,TILESIZE,TILESIZE, TILESIZE,CAT_SCALE) #Defines spritesheet
                             ]
         # self.run_frames= [self.cutycat.get_image(0,0,TILESIZE, TILESIZE), #Defines spritesheet
         #                   self.cutycat.get_image(TILESIZE,0,TILESIZE,TILESIZE) #Defines spritesheet

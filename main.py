@@ -1,4 +1,6 @@
 #Code inspired by game dev Chris Bradfield who was inspired by Notch
+#Cat sprite sheet was made using scofanogd and shangri-la piskel art in opengameart.org
+#Audio Source: I will change audio after realizing copy right audio is not a good idea so will change and source the new ones!
 import pygame as pg #Importing pygame as "pg"
 from os import path
 from sprites import * #Importing from a different made file to access on this file.
@@ -182,6 +184,10 @@ class Game:
         #This order matters as the first things are on the botton because they are the first to be drawn
         #The last lines are on the top
         self.screen.fill(BGCOLOR)
+        #Basketball map is place holder for now, I need to decide if more maps or change it or keep it
+        pg.draw.line(self.screen,ARENA_LINE,(WIDTH/2,0), (WIDTH/2,HEIGHT),3) #Center dividing 
+        pg.draw.circle(self.screen,ARENA_LINE,(WIDTH/2,HEIGHT/2),180,4) #Battle ring
+        pg.draw.circle(self.screen,ARENA_LINE,(WIDTH/2,HEIGHT/2),180,4) #Inner center
         self.all_sprites.draw(self.screen)
         death_blinker=(pg.time.get_ticks()//200)%2==0 #Every 200ms or longer depending on whether I want to give the user epilepsy...which I don't...
 
@@ -213,10 +219,10 @@ class Game:
         
 
         #Displays the text and updates when player collects a coin
-        self.draw_text(f"Frames per second:{1/self.dt}", 24, WHITE, WIDTH/2, HEIGHT/4)
-        self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
+        self.draw_text(f"Frames per second:{1/self.dt}", 24, WHITE, WIDTH/2, HEIGHT/4) #I will keep this for now....
+        # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7) #not needed as no coins
         self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/9)
-        self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12)
+        # self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12) #doesn't make sense to have
         pg.display.flip()
 
     #Pauses the game, shows the result, and waits for any key press to restart:
