@@ -56,7 +56,7 @@ class Player(Sprite):
         self.groups=game.all_sprites
         Sprite.__init__(self, self.groups)#To load sprite when game starts
         self.game=game
-        self.spritesheet=Spritesheet(path.join(self.game.img_dir,"sprite_sheet.png"))
+        self.spritesheet=Spritesheet(path.join(self.game.img_dir,"catblade_spritesheet.png"))
         self.load_images() #To load images, literally
         self.image=pg.Surface((TILESIZE,TILESIZE))
         self.image=self.spritesheet.get_image(0,0,TILESIZE,TILESIZE) #Getting the image
@@ -169,10 +169,10 @@ class Player(Sprite):
             self.rect = self.image.get_rect()
             self.rect.center=center
 
-    #Position of spritesheet (spritesheet is incomplete right now so this is a place holder for player only)
+    #Position of spritesheet 
     def load_images(self):
-        self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
-                            self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE)
+        self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE), #defines spritesheet
+                            self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE) #defines spritesheet
                             ]
         
     #Gives player ability to jump on certain conditions (jump not needed for my game)
@@ -222,7 +222,7 @@ class Player(Sprite):
                 self.hp-=COLLISION_DMG#The actual damage when collides
                 mob_hits[0].hp-=COLLISION_DMG #Same for mob but mob_hits is a list so makes sense for it to be the first hit.
                 mob_hits[0].vel*=-1 #Mob bounces backwards after collision like player
-                self.game.pickup_snd.play()#Uses coin sound but can easily replace to make it sound like a collide sound or bonk or wtv.
+                self.game.wall_snd.play()
 
             #Checks if player or mob is defeated
             if self.hp<=0:
@@ -352,8 +352,9 @@ class Mob(Sprite):
             Sprite.__init__(self, self.groups)
             self.game=game
             #Inputs the images for the mob
-            self.evilcat=Spritesheet(path.join(self.game.img_dir,"evilcat.png"))
-            self.cutycat=Spritesheet(path.join(self.game.img_dir,"cutycat.jpg"))
+            self.mobcat=Spritesheet(path.join(self.game.img_dir,"catblade_spritesheet.png"))
+            # self.evilcat=Spritesheet(path.join(self.game.img_dir,"evilcat.png"))
+            # self.cutycat=Spritesheet(path.join(self.game.img_dir,"cutycat.jpg"))
             self.last_update=0
             self.current_frame=0
             self.load_images() #To load images, literally
@@ -396,14 +397,14 @@ class Mob(Sprite):
             self.rect = self.image.get_rect()
             self.rect.bottom = bottom
             
-    #Gets the animations from the spritesheet (which is incomplete right now so these are place holders for the mob)
+    #Gets the animations from the spritesheet
     def load_images(self):
-        self.idle_frames = [self.evilcat.get_image(0,0,TILESIZE, TILESIZE), #Defines spritesheet
-                            self.evilcat.get_image(TILESIZE,0,TILESIZE, TILESIZE) #Defines spritesheet
+        self.idle_frames = [self.mobcat.get_image(0,TILESIZE,TILESIZE, TILESIZE), #Defines spritesheet
+                            self.mobcat.get_image(TILESIZE,TILESIZE,TILESIZE, TILESIZE) #Defines spritesheet
                             ]
-        self.run_frames= [self.cutycat.get_image(0,0,TILESIZE, TILESIZE), #Defines spritesheet
-                          self.cutycat.get_image(TILESIZE,0,TILESIZE,TILESIZE) #Defines spritesheet
-                          ]
+        # self.run_frames= [self.cutycat.get_image(0,0,TILESIZE, TILESIZE), #Defines spritesheet
+        #                   self.cutycat.get_image(TILESIZE,0,TILESIZE,TILESIZE) #Defines spritesheet
+        #                   ]
     # uses autocomplete by creating a chase method using pos vectors and obj as a parameter
     def chase(self, obj): 
         if self.pos.x < obj.pos.x:

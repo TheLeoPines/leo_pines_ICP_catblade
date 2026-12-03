@@ -26,6 +26,7 @@ class Spritesheet:
         image.blit(self.spritesheet,(0,0),(x,y,width,height))
         new_image=pg.transform.scale(image, (width,height))
         image=new_image
+        image.set_colorkey(BLACK) # I asked Gemini how to make the sprites image transparent in pygame and this is what it mainly reccomened me to use
         return image
     
 # Making a Timer class for time and cooldown for the object.
