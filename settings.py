@@ -14,6 +14,8 @@ BGCOLOR=(25,28,40)
 WHITE=(255,255,255)
 BLUE=(0,255,0)
 RED=(255,0,0)
+ASH_RED=(120,30,30)
+ASH_GRAY=(80,80,80)
 BLACK=(0,0,0)
 YELLOW=(255,255,0)
 ARENA_LINE=(55,65,90)
@@ -42,3 +44,8 @@ MOB_LAUNCH_SPEED=10
 BLADE_SPEED=20
 BLADE_DMG=20
 BLADE_COOLDOWN=2000 #2 second cooldown should be sufficient in between shots
+
+#Results settings
+WIN_BG=(#disco)
+LOSE_BG=(55,15,20)
+RESULTS_SCALE=5 #To size cat that wins animation

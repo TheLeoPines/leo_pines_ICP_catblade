@@ -6,6 +6,8 @@ from os import path
 from sprites import * #Importing from a different made file to access on this file.
 from settings import * #Importing from a different made file to access on this file.
 from utils import * #Importing froma  different made file to access on this file.
+from math import sin#Used to make the winning cat bounce smoothly up and down I researched on google (gemini) and reccomened me to use sin
+#as my bounce was buggy.
 
 '''
 
@@ -225,7 +227,7 @@ class Game:
         # self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12) #doesn't make sense to have
         pg.display.flip()
 
-    #Pauses the game, shows the result, and waits for any key press to restart:
+    #Pauses the game, shows the result, and waits for any key press to restart.
     def results(self):
         if not self.running: #I learned that I had to use this in order to stop the game once user presses x. Thanks Cs50 ai.
             return
@@ -233,6 +235,24 @@ class Game:
         self.draw_text("Press any key to play again", 24, WHITE, WIDTH/2, HEIGHT/2)
         pg.display.flip()
         waiting = True
+
+        #Loads cats from player sprite sheet
+        player_cat=self.player.spritesheet.get_image(0, 0, TILESIZE, TILESIZE, RESULTS_SCALE)
+        mob_cat=self.player.spritesheet.get_image(0, TILESIZE, TILESIZE, TILESIZE, RESULTS_SCALE)
+
+
+        #Visual Results
+        if self.result=="WINNER!😺":
+            BGCOLOR, colors, cats=WIN_BG, [YELLOW, WHITE, BLUE, RED], [player_cat]
+
+        elif self.result=="You lost 😿":
+            BGCOLOR, colors, cats=WIN_BG, [RED, ASH_RED, ASH_GRAY], [mob_cat]
+
+        else:
+            bg_color, colors, cats = BGCOLOR, [WHITE, YELLOW], [player_cat, mob_cat]
+
+
+        
         #Asked gemini how to make a pause/restart loop in pygame and reccomended me a waiting flag and events which I just implemented to this code base
         while waiting:
             self.clock.tick(FPS)
@@ -242,6 +262,26 @@ class Game:
                     self.running=False
                 if event.type==pg.KEYUP or event.type==pg.MOUSEBUTTONUP:
                     waiting=False
+
+        #Draws background and updates/draws confetti (50 for now and randomizes colors)
+        for i in range(50):
+            Confetti(self, colors[randint(0,len(colors)-1)])
+        self.screen.fill(BGCOLOR)
+        self.all_confetti.update()
+        self.all_confetti.draw(self.screen)
+
+        #Asked Gemini how I would make my sprite in pygame be able to bounce and it reccomeneded me to use sin and I just applied the rest of the desired
+        #attributes to it
+        bounce=sin(pg.time.get_ticks()/150)*20
+        if len(cats)==1:
+            self.screen.blit(cats[0], cats[0].get_rect(center=(WIDTH/2, HEIGHT/2+bounce)))
+        else:
+            self.screen.blit(cats[0], cats[0].get_rect(center=(WIDTH/2-110, HEIGHT/2+bounce)))
+            self.screen.blit(cats[1], cats[1].get_rect(center=(WIDTH/ 2+110, HEIGHT/2-bounce)))
+
+        self.draw_text(self.result, 64, WHITE, WIDTH/2, HEIGHT/6)
+        self.draw_text("Press any key or click to start a new match", 24, WHITE, WIDTH/2, HEIGHT)
+        pg.display.flip()
    
 #This runs the game
 if __name__ == "__main__":

@@ -327,6 +327,28 @@ class Particle(Sprite):
             self.kill()
             print("NOOO:(")
 
+# Making a confetti class to call in main.py to make the confetti for the winning cat. Basically did it the same way I made the particle class
+#but it focuses on image/color rather than position
+class Confetti(Sprite):
+    def __init__(self,game,color):
+            self.groups=game.all_confetti #Adds itself to the cutscene/creates a sprite group
+            Sprite.__init__(self, self.groups)
+            self.image=pg.Surface((8,8))
+            self.image.fill(color)
+            self.rect=self.image.get_rect()
+            self.rect.x=randint(0,WIDTH)#Random horizontal spawn
+            self.rect.y=randint(-HEIGHT,0)#Starts above the screen and falls down randomly
+            self.speed=randint(4,9)#Random fall speed
+    #Moves each confetti downward each frame and resets it to the top after it falls off the bottom of the screen
+    def update(self):
+        self.rect.y+=self.speed#Moves confetti down each frame
+        #Goes back to the top
+        if self.rect.y>HEIGHT:
+            self.rect.y=randint(0,-40) 
+            self.rect.x=randint(0,WIDTH)
+
+            
+
 #Making a coin class since why not:
 class Coin(Sprite):
      #Making a Coin class to input a coin sprite when called in main.py
