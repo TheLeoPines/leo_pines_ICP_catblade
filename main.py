@@ -1,6 +1,16 @@
+#CREDITS:
 #Code inspired by game dev Chris Bradfield who was inspired by Notch
-#Cat sprite sheet was made using scofanogd and shangri-la piskel art in opengameart.org
-#Audio Source: I will change audio after realizing copy right audio is not a good idea so will change and source the new ones!
+#Images:
+#Cat sprite sheet was made using scofanogd and shangri-la Cat piskel art in opengameart.org
+#Blade sprite sheet was made using Mumu's flare varation items and Jewels piskel art in opengameart.org
+#Audio Source:
+#Meow audio for collision by IgnasD in opengameart.org
+#Background audio by ISAo fight scene audio in opengameart.org
+#Blade shooting audio by cyklon698 gun shot audio in opengameart.org
+#Winning music audio by Fupi disco audio in opengameart.org
+#Losing music audio by MouthlessGames sad audio in opengameart.org
+#Tying music audio by Alex_089 sad audio in opengameart.org
+
 import pygame as pg #Importing pygame as "pg"
 from os import path
 from sprites import * #Importing from a different made file to access on this file.
@@ -95,6 +105,7 @@ class Game:
         self.all_coins = pg.sprite.Group()
         self.all_particles=pg.sprite.Group()
         self.all_blades=pg.sprite.Group()
+        self.all_confetti=pg.sprite.Group()
     
       
 #Enumarating from map to titles to make player and walls as a tile.
@@ -169,14 +180,14 @@ class Game:
         self.all_sprites.update()
         #Checks if match it over and under certain conditions you win, lose, or tie/draw with score going up/down.
         if self.player.hp<=0 and len(self.all_mobs)==0: #Debugged and found out its been treating it as a group rather than a number. So len works.
-            self.result="TIE!"
+            self.result="tie!~meow"
             self.playing=False
         elif len(self.all_mobs)==0:
-            self.result="WINNER CHICKEN DINNER!"
+            self.result="WINNER!~MEOW"
             self.score+=1
             self.playing=False
         elif self.player.hp<=0:
-            self.result="Uh... sorry pal..."
+            self.result="You lost ~mmmeow~ "
             self.score-=1
             self.playing=False
         
@@ -231,9 +242,9 @@ class Game:
     def results(self):
         if not self.running: #I learned that I had to use this in order to stop the game once user presses x. Thanks Cs50 ai.
             return
-        self.draw_text(self.result, 64, WHITE, WIDTH/2, HEIGHT/3)
-        self.draw_text("Press any key to play again", 24, WHITE, WIDTH/2, HEIGHT/2)
-        pg.display.flip()
+        # self.draw_text(self.result, 64, WHITE, WIDTH/2, HEIGHT/3)
+        # self.draw_text("Press any key to play again", 24, WHITE, WIDTH/2, HEIGHT/2)
+        # pg.display.flip()
         waiting = True
 
         #Loads cats from player sprite sheet
@@ -242,47 +253,56 @@ class Game:
 
 
         #Visual Results
-        if self.result=="WINNER!😺":
-            BGCOLOR, colors, cats=WIN_BG, [YELLOW, WHITE, BLUE, RED], [player_cat]
+        if self.result=="WINNER!~MEOW":
+            bg_color, colors, cats=WIN_BG[0], [YELLOW, WHITE, BLUE, RED], [player_cat]
 
-        elif self.result=="You lost 😿":
-            BGCOLOR, colors, cats=WIN_BG, [RED, ASH_RED, ASH_GRAY], [mob_cat]
+        elif self.result=="You lost ~mmmeow~ ":
+            bg_color, colors, cats=LOSE_BG, [RED, ASH_RED, ASH_GRAY], [mob_cat]
 
         else:
             bg_color, colors, cats = BGCOLOR, [WHITE, YELLOW], [player_cat, mob_cat]
-
-
         
+        #I realized it was running before colors existed so I had to put it down here.
+        for i in range(50): #To randomize it by 50 colors/more
+                            Confetti(self, colors[randint(0,len(colors)-1)])
+
+        start_time=pg.time.get_ticks() #Tracks when the cutscene begins
+
         #Asked gemini how to make a pause/restart loop in pygame and reccomended me a waiting flag and events which I just implemented to this code base
+        #Now I am also using this for cutscenes
         while waiting:
             self.clock.tick(FPS)
             for event in pg.event.get():
                 if event.type==pg.QUIT:
                     waiting=False
                     self.running=False
-                if event.type==pg.KEYUP or event.type==pg.MOUSEBUTTONUP:
-                    waiting=False
+                #Saves when cutscenes starts
+                if (event.type==pg.KEYUP or event.type==pg.MOUSEBUTTONUP) and pg.time.get_ticks()-start_time>5000:
+                                waiting=False
+            #To actually activate the disco with time
+            if self.result=="WINNER!~MEOW":
+                bg_color=WIN_BG[(pg.time.get_ticks()//250)%len(WIN_BG)]
 
-        #Draws background and updates/draws confetti (50 for now and randomizes colors)
-        for i in range(50):
-            Confetti(self, colors[randint(0,len(colors)-1)])
-        self.screen.fill(BGCOLOR)
-        self.all_confetti.update()
-        self.all_confetti.draw(self.screen)
+            #Draws background and updates/draws confetti (50 for now and randomizes colors)
+            self.screen.fill(bg_color)
+            self.all_confetti.update()
+            self.all_confetti.draw(self.screen)
 
-        #Asked Gemini how I would make my sprite in pygame be able to bounce and it reccomeneded me to use sin and I just applied the rest of the desired
-        #attributes to it
-        bounce=sin(pg.time.get_ticks()/150)*20
-        if len(cats)==1:
-            self.screen.blit(cats[0], cats[0].get_rect(center=(WIDTH/2, HEIGHT/2+bounce)))
-        else:
-            self.screen.blit(cats[0], cats[0].get_rect(center=(WIDTH/2-110, HEIGHT/2+bounce)))
-            self.screen.blit(cats[1], cats[1].get_rect(center=(WIDTH/ 2+110, HEIGHT/2-bounce)))
+            #Asked Gemini how I would make my sprite in pygame be able to bounce and it reccomeneded me to use sin and I just applied the rest of the desired
+            #attributes to it.
+            bounce=sin(pg.time.get_ticks()/150)*20
+            if len(cats)==1:
+                self.screen.blit(cats[0], cats[0].get_rect(center=(WIDTH/2, HEIGHT/2+bounce)))
+            else:
+                self.screen.blit(cats[0], cats[0].get_rect(center=(WIDTH/2-110, HEIGHT/2+bounce)))
+                self.screen.blit(cats[1], cats[1].get_rect(center=(WIDTH/ 2+110, HEIGHT/2-bounce)))
 
-        self.draw_text(self.result, 64, WHITE, WIDTH/2, HEIGHT/6)
-        self.draw_text("Press any key or click to start a new match", 24, WHITE, WIDTH/2, HEIGHT)
-        pg.display.flip()
-   
+            self.draw_text(self.result, 64, WHITE, WIDTH/2, HEIGHT/6)
+            #Once 5 seconds is done, the prompt will be drawn
+            if pg.time.get_ticks()-start_time>5000:
+                             self.draw_text("Press any key or click to start a new match", 24, WHITE, WIDTH/2, HEIGHT*0.80)
+            pg.display.flip()
+    
 #This runs the game
 if __name__ == "__main__":
     g=Game()

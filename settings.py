@@ -46,6 +46,6 @@ BLADE_DMG=20
 BLADE_COOLDOWN=2000 #2 second cooldown should be sufficient in between shots
 
 #Results settings
-WIN_BG=(#disco)
+WIN_BG=[(100,30,120), (30,120,200), (140, 40, 200), (30, 170, 140), (200, 140, 20)] #disco colors
 LOSE_BG=(55,15,20)
 RESULTS_SCALE=5 #To size cat that wins animation

@@ -344,7 +344,7 @@ class Confetti(Sprite):
         self.rect.y+=self.speed#Moves confetti down each frame
         #Goes back to the top
         if self.rect.y>HEIGHT:
-            self.rect.y=randint(0,-40) 
+            self.rect.y=randint(-40,0) 
             self.rect.x=randint(0,WIDTH)
 
             
