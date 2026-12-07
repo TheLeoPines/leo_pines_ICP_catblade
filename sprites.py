@@ -141,11 +141,11 @@ class Player(Sprite):
                 print(aim_dir)#debugged aim_dir
                 self.vel=aim_dir*PLAYER_LAUNCH_SPEED 
                 self.launched=True
-                self.game.launch_snd.play() #When launched once it will play sound
+
     #Adding a shoot method to calculate when it can shoot (like launch method) but time/cooldown is a factor now
     def shoot_blade(self):
         now=pg.time.get_ticks()
-        #Only works once worked and cooldown finished
+        #Fires only after launching and once cooldown finishes
         if self.launched and now-self.last_blade>BLADE_COOLDOWN:
             if self.vel.length()>0:
                 self.last_blade=now
@@ -163,7 +163,7 @@ class Player(Sprite):
         if now - self.last_update > 350:
             self.last_update = now
             self.current_frame = (self.current_frame + 1) % len(self.idle_frames) #Updating frames from previous frame
-            #Creates parements for rectangle on map when hit
+            #Keeps sprite centered after cycling animation frames.
             center = self.rect.center
             self.image = self.idle_frames[self.current_frame]
             self.rect = self.image.get_rect()
@@ -210,7 +210,7 @@ class Player(Sprite):
         self.pos+=self.vel
         self.hit_rect.centerx=self.pos.x
 
-        #Made it similar to jump function but also uses timer class from utils and more specifically time from py game
+        #Checks mob collision and applies damage cooldown using pg.time.get_ticks()
         #to make sure the collision starts the dmg but goes on cooldown/stops the dmg on the last hit.
         mob_hits=pg.sprite.spritecollide(self, self.game.all_mobs, False, collide_hit_rect)
         if mob_hits:
@@ -327,11 +327,11 @@ class Particle(Sprite):
             self.kill()
             print("NOOO:(")
 
-# Making a confetti class to call in main.py to make the confetti for the winning cat. Basically did it the same way I made the particle class
-#but it focuses on image/color rather than position
+# Making a confetti class to call in main.py to make the confetti for the winning cat cutscene.
+# Similar to Particle, but falls straight down and wraps back to the top.
 class Confetti(Sprite):
     def __init__(self,game,color):
-            self.groups=game.all_confetti #Adds itself to the cutscene/creates a sprite group
+            self.groups=game.all_confetti #Adds itself to the cutscene/creates a sprite group (superclass)
             Sprite.__init__(self, self.groups)
             self.image=pg.Surface((8,8))
             self.image.fill(color)
@@ -473,7 +473,7 @@ class Mob(Sprite):
 class Blade(Sprite):
     def __init__(self, game, x, y, direction):
         self.groups=game.all_sprites, game.all_blades
-        Sprite.__init__(self, self.groups)#To load sprite when game starts
+        Sprite.__init__(self, self.groups)# Adds Blade to all_sprites and all_blades when fired so it will be effected by their attributes
         self.game=game
         #Image for projectiles are not ready for now so this will be a place holder
         self.image=pg.Surface((10,10))

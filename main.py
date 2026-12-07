@@ -42,7 +42,7 @@ RULES: You cannot go through walls, you cannot control the movement of the cat, 
 and lastly cats must take dmg and the cats must collide eventually.
 
 FEEDBACK: Will pause the game and potray winning animation or losing animation once the player or mob gets less than or equal to 0 hp.
- Will show score ontop before next game begins. Game will end once a player reaches a specific score.
+ Will show score ontop before next game begins. Each round ends when a cat reaches 0 HP, then replays.
 
 FREEDOM: You can go any direction you want and choose any cat you want and shoot your blade whenever you want 
 (without any pay wall or experience behind it). The game is free to access.
@@ -50,6 +50,8 @@ FREEDOM: You can go any direction you want and choose any cat you want and shoot
 DESIGN GOALS: A mouse controlled aim indicator, a one time launch per round and shoot projectiles mechanism,
 ricochet physics(like the DVD animation or ball vs ball), and a health/damage system with a match ending animation or cutscene.
 
+BETA ADDITIONS: HP/damage system with low-HP blink, Spacebar blade projectile with cooldown,
+custom spritesheets/arena, and animated win/lose/tie cutscenes with audio.
 
 '''
 #Making the class game that uses all the mechanincs to make it
@@ -74,9 +76,11 @@ class Game:
         self.img_dir=path.join(self.game_dir, 'images')
         #Sound handling
         self.snd_dir=path.join(self.game_dir,'audio')
-        self.wall_snd=pg.mixer.Sound(path.join(self.snd_dir,"Collide_with_wall_sound.mp3"))
-        self.launch_snd=pg.mixer.Sound(path.join(self.snd_dir,"Launching_sound.mp3"))
-        self.shoot_snd=pg.mixer.Sound(path.join(self.snd_dir,"Shooting_sound.mp3"))
+        self.wall_snd = pg.mixer.Sound(path.join(self.snd_dir, "Meow_Collide.ogg"))
+        self.shoot_snd = pg.mixer.Sound(path.join(self.snd_dir, "Blade_Shooting.wav"))
+        self.win_snd = pg.mixer.Sound(path.join(self.snd_dir, "Winning_music.ogg"))
+        self.lose_snd = pg.mixer.Sound(path.join(self.snd_dir, "Losing_music.mp3"))
+        self.tie_snd = pg.mixer.Sound(path.join(self.snd_dir, "Tying_music.mp3"))
         self.map=Map(path.join(self.game_dir,map))
         #Tries to open a new file unless already made
         try:
@@ -124,7 +128,7 @@ class Game:
                 if tile=='P':
                     self.player=Player(self,col, row)#For player is map
         #Background music
-        pg.mixer.music.load(path.join(self.snd_dir,"Background_audio.wav"))
+        pg.mixer.music.load(path.join(self.snd_dir,"Background_music.mp3"))
         pg.mixer.music.play(loops=-1)
 
 
@@ -199,8 +203,8 @@ class Game:
         self.screen.fill(BGCOLOR)
         #Basketball map is place holder for now, I need to decide if more maps or change it or keep it
         pg.draw.line(self.screen,ARENA_LINE,(WIDTH/2,0), (WIDTH/2,HEIGHT),3) #Center dividing 
-        pg.draw.circle(self.screen,ARENA_LINE,(WIDTH/2,HEIGHT/2),180,4) #Battle ring
-        pg.draw.circle(self.screen,ARENA_LINE,(WIDTH/2,HEIGHT/2),180,4) #Inner center
+        pg.draw.circle(self.screen, ARENA_LINE, (WIDTH/2,HEIGHT/2), 180, 4) #Battle ring
+        pg.draw.circle(self.screen, ARENA_LINE, (WIDTH/2,HEIGHT/2), 60, 4) #Inner center
         self.all_sprites.draw(self.screen)
         death_blinker=(pg.time.get_ticks()//200)%2==0 #Every 200ms or longer depending on whether I want to give the user epilepsy...which I don't...
 
@@ -231,7 +235,7 @@ class Game:
 
         
 
-        #Displays the text and updates when player collects a coin
+        #Displays FPS and current match score.
         self.draw_text(f"Frames per second:{1/self.dt}", 24, WHITE, WIDTH/2, HEIGHT/4) #I will keep this for now....
         # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7) #not needed as no coins
         self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/9)
@@ -251,32 +255,34 @@ class Game:
         player_cat=self.player.spritesheet.get_image(0, 0, TILESIZE, TILESIZE, RESULTS_SCALE)
         mob_cat=self.player.spritesheet.get_image(0, TILESIZE, TILESIZE, TILESIZE, RESULTS_SCALE)
 
-
+        pg.mixer.music.stop() #so the music doesn't overlap with the background music
         #Visual Results
         if self.result=="WINNER!~MEOW":
             bg_color, colors, cats=WIN_BG[0], [YELLOW, WHITE, BLUE, RED], [player_cat]
+            self.win_snd.play()
 
         elif self.result=="You lost ~mmmeow~ ":
             bg_color, colors, cats=LOSE_BG, [RED, ASH_RED, ASH_GRAY], [mob_cat]
+            self.lose_snd.play()
 
         else:
             bg_color, colors, cats = BGCOLOR, [WHITE, YELLOW], [player_cat, mob_cat]
-        
+            self.tie_snd.play()
         #I realized it was running before colors existed so I had to put it down here.
-        for i in range(50): #To randomize it by 50 colors/more
+        for i in range(50): #Spawns 50 confetti sprites with random colors from the colors list
                             Confetti(self, colors[randint(0,len(colors)-1)])
 
         start_time=pg.time.get_ticks() #Tracks when the cutscene begins
 
-        #Asked gemini how to make a pause/restart loop in pygame and reccomended me a waiting flag and events which I just implemented to this code base
-        #Now I am also using this for cutscenes
+        #Asked gemini how to make a pause/restart loop in pygame and reccomended me a waiting flag and events which I just implemented to this code base.
+        #Now I am also using this for cutscenes.
         while waiting:
             self.clock.tick(FPS)
             for event in pg.event.get():
                 if event.type==pg.QUIT:
                     waiting=False
                     self.running=False
-                #Saves when cutscenes starts
+                #Allows restarting through key or click after 5 seconds.
                 if (event.type==pg.KEYUP or event.type==pg.MOUSEBUTTONUP) and pg.time.get_ticks()-start_time>5000:
                                 waiting=False
             #To actually activate the disco with time
@@ -302,6 +308,7 @@ class Game:
             if pg.time.get_ticks()-start_time>5000:
                              self.draw_text("Press any key or click to start a new match", 24, WHITE, WIDTH/2, HEIGHT*0.80)
             pg.display.flip()
+        pg.mixer.stop() #Stops the music once a new round begins
     
 #This runs the game
 if __name__ == "__main__":

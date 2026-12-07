@@ -15,16 +15,17 @@ class Map:
         self.width=self.tilewidth * TILESIZE
         self.height=self.tileheight*TILESIZE
         print('map instantiated')
-#Making a Spritesheet class to convert images to png when called in main.py for specific sprite frames
+#Making a Spritesheet class in main.py for specific sprite frames and so I don't have 20 different files in one folder but rather all in one FILE.
+#Pretty convenient:)
 class Spritesheet:
-    #Loading image and converts png to something pygame can use
+    #Loads a spritesheet image and crops (or scale in this case) individual frames.
     def __init__(self,filename):
         self.spritesheet=pg.image.load(filename).convert()
     #Crops sprite sheet and returns a single frame to slice it in sprite.py
-    def get_image(self,x,y,width,height,scale):  #so 6 positional arguments can be given for spritesheet
+    def get_image(self,x,y,width,height,scale):#Crops a frame at (x, y) and scales it by scale.
         image=pg.Surface((width,height))
         image.blit(self.spritesheet,(0,0),(x,y,width,height))
-        new_image=pg.transform.scale(image, (width*scale,height*scale)) #To actual make the sprite bigger
+        new_image=pg.transform.scale(image, (width*scale,height*scale)) #To actual make the sprite bigger by scaling it
         image=new_image
         image.set_colorkey(BLACK) # I asked Gemini how to make the sprites image transparent in pygame and this is what it mainly reccomened me to use
         return image
