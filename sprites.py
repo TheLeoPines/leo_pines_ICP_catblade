@@ -80,6 +80,10 @@ class Player(Sprite):
         self.last_blade=0 #Timer for projectile so you can't spam it.
         self.shield=0 #Timer for blue jewel (shield)
         self.dmg=0 #Timer for red jewel (2x dmg boost)
+        self.freeze=0 #Timer when ice blade freeze ends
+        self.slow=0 #Timer when lightning blade slow ends
+        self.burn=0 #Timer when fire blade burn ends
+        self.burn_tick=0 #Timer when fire blade burn tick ends
         print('player instantiated')
         print(self.pos)
         # self.vx, self.vy=0,0
@@ -207,9 +211,31 @@ class Player(Sprite):
         #     self.rect.center=self.pos
         #     return
 
+        #Did same thing for blade effecting on mob but to player now (bottom down in update for mob)
+        now=pg.time.get_ticks()
+
+        #Fire blade burn
+        if now<self.burn and now-self.burn_tick>1000:
+            self.burn_tick=now
+            self.hp-=5
+            if self.hp<=0:
+                self.kill()
+                return
+
+        #Ice blade freeze and Lightning blade slow
+        if now<self.freeze:
+            pass #Does nothing before freeze
+
+        elif now<self.slow:
+            self.pos+=self.vel*0.2
+
+        else:
+            self.pos+=self.vel 
+        
+
         # I asked Gemini for the Physics that the game ball vs ball uses of the player when in motion
         self.rect.center=self.pos
-        self.pos+=self.vel
+        # self.pos+=self.vel #We don't want 2x velocity yet as it will be called twice...for NOW
         self.hit_rect.centerx=self.pos.x
 
         #Checks mob collision and applies damage cooldown using pg.time.get_ticks()
@@ -422,6 +448,8 @@ class Mob(Sprite):
             self.burn_tick=0 #Tiner when 1-second burn damage ticks ends
             self.shield=0 #Timer when shield ends
             self.dmg=0 #Timer when 2x dmg boost ends
+            self.last_blade=pg.time.get_ticks() #as the mob needs to follow the timer when using the blade
+            self.blade_cooldown=randint(1000,5000) #The mob's blade cooldown will be tied to RNG so it's difficulty changes
             print("mob initialized")
             print(self.rect.x)
             print(self.rect.y)
@@ -497,7 +525,7 @@ class Mob(Sprite):
                 return
         #Freeze blade stops cat
         if now<self.freeze:
-            pass
+            pass #Does nothing when checking if cat is not frozen during the time
         #lightning blade slows cat
         elif now<self.slow:
             self.pos+=self.vel*0.2
@@ -506,12 +534,22 @@ class Mob(Sprite):
             self.pos+=self.vel
 
 
+        #Asked Gemini how I would make an enemy sprite shoot randomly and it reccomended me to add a nested if statement with the attributes
+        if self.game.player.launched and now>=self.freeze and now-self.last_blade>self.blade_cooldown:
+            aim_dir=self.game.player.pos-self.pos
+            if aim_dir.length()>0:
+                self.last_blade=now
+                self.blade_cooldown=randint(1000,4000) #RNG blade cooldown once aim
+                Blade(self.game, self.pos.x, self.pos.y, self.vel.normalize, owner="mob") #Parameters for blade class so it fires when moving
+                self.game.shoot_snd.play #Plays sound when shooting blade
+
+
 
 
 #Asked Gemini how I would structure a sprite that will have cooldown and become a projectile and reccomened me to make a class with my desires attributes
 # I basically copied everything the particle class had but changed it to fit the desires attributes and physics for my blade to become a projectile.
 class Blade(Sprite):
-    def __init__(self, game, x, y, direction):
+    def __init__(self, game, x, y, direction, owner="player"):
         self.groups=game.all_sprites, game.all_blades
         Sprite.__init__(self, self.groups)# Adds Blade to all_sprites and all_blades when fired so it will be effected by their attributes
         self.game=game
