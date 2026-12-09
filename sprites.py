@@ -78,6 +78,8 @@ class Player(Sprite):
         self.hp=PLAYER_HP #Gives player health when initialized
         self.last_hit=0 #Cooldown to prevent hit lasting forever,depleting the sprites hp.
         self.last_blade=0 #Timer for projectile so you can't spam it.
+        self.shield=0 #Timer for blue jewel (shield)
+        self.dmg=0 #Timer for red jewel (2x dmg boost)
         print('player instantiated')
         print(self.pos)
         # self.vx, self.vy=0,0
@@ -219,10 +221,19 @@ class Player(Sprite):
                 self.last_hit=now
                 #I plan to eventually change collision to projectile as it will just result in a draw ALL the time...unless I do it where it's
                 #only the first one in the collision actually takes the dmg.
-                self.hp-=COLLISION_DMG#The actual damage when collides
-                mob_hits[0].hp-=COLLISION_DMG #Same for mob but mob_hits is a list so makes sense for it to be the first hit.
+                # self.hp-=COLLISION_DMG#The actual damage when collides #I already have it now with conditions for shield
+                # mob_hits[0].hp-=COLLISION_DMG #Same for mob but mob_hits is a list so makes sense for it to be the first hit. #Same-I have it on the bottom.
                 mob_hits[0].vel*=-1 #Mob bounces backwards after collision like player
-                self.game.wall_snd.play()
+
+                #Applying shield and dmg and asked gemini how I would make it so the dmg boost won't work on the shield in pygame and 
+                # it reccomened me to use an if and else statement inside the expression (ternary operator) and it didn't cross my mind that I can
+                #add a conditional expression in my calculation.
+                if now>=self.shield:
+                    self.hp-=COLLISION_DMG*(2 if now<mob_hits[0].dmg else 1)
+
+                if now>=mob_hits[0].shield:
+                    mob_hits[0].hp-=COLLISION_DMG*(2 if now < self.dmg else 1)
+
 
             #Checks if player or mob is defeated
             if self.hp<=0:
@@ -405,6 +416,12 @@ class Mob(Sprite):
             self.current_frame = 0
             self.hit_rect = MOB_HIT_RECT #Mob collides with walls
             self.hp=MOB_HP #Gives mob health when initialized
+            self.freeze=0 #Timer when ice freeze ends
+            self.slow=0 #Timer when lightning slow ends
+            self.burn=0 #Timer when fire burn ends
+            self.burn_tick=0 #Tiner when 1-second burn damage ticks ends
+            self.shield=0 #Timer when shield ends
+            self.dmg=0 #Timer when 2x dmg boost ends
             print("mob initialized")
             print(self.rect.x)
             print(self.rect.y)
@@ -460,13 +477,36 @@ class Mob(Sprite):
         if not self.game.player:
             self.rect.center=self.pos
             return
-        # self.chase(self.game.player) #Chase is not needed anymore so no need to call it.
-        self.pos += self.vel
+        # self.chase(self.game.player) #Chase is not needed anymore 
+        # self.pos += self.vel #Called in blade conditions now and I don't want the mob to go 2 times the speed...YET...as I want a fast-paced game.
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
         self.hit_rect.centery = self.pos.y
         collide_with_walls(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
+
+
+        #Applies freeze/burn/slow
+        #Fire blade deals 5 HP every 1 second for 5 seconds
+        now=pg.time.get_ticks()
+        if now<self.burn and now-self.burn_tick>1000:
+            self.burn_tick=now
+            self.hp-=5
+            if self.hp<=0:
+                self.kill()
+                return
+        #Freeze blade stops cat
+        if now<self.freeze:
+            pass
+        #lightning blade slows cat
+        elif now<self.slow:
+            self.pos+=self.vel*0.2
+
+        else:
+            self.pos+=self.vel
+
+
+
 
 #Asked Gemini how I would structure a sprite that will have cooldown and become a projectile and reccomened me to make a class with my desires attributes
 # I basically copied everything the particle class had but changed it to fit the desires attributes and physics for my blade to become a projectile.
@@ -475,13 +515,32 @@ class Blade(Sprite):
         self.groups=game.all_sprites, game.all_blades
         Sprite.__init__(self, self.groups)# Adds Blade to all_sprites and all_blades when fired so it will be effected by their attributes
         self.game=game
-        #Image for projectiles are not ready for now so this will be a place holder
-        self.image=pg.Surface((10,10))
-        self.image.fill(YELLOW)
+        #Image for blades
+        self.spritesheet=Spritesheet(path.join(self.game.img_dir, "blade_spritesheet.png"))
+
+        #Randomly picks 1 out of 3 blade types to shoot with unique attributes to it.
+        random_blade=randint(1,3)
+        #Ice blade
+        if random_blade==1:
+            self.element="ice" #Blue blade
+            self.image=self.spritesheet.get_image(0, TILESIZE, TILESIZE, TILESIZE, 2)
+        #Fire blade
+        elif random_blade==2:
+            self.element="fire"#Red blade
+            self.image=self.spritesheet.get_image(TILESIZE, TILESIZE, TILESIZE, TILESIZE, 2)
+
+        #Lightning Blade
+        else:
+            self.element="lightning" #Purple blade
+            self.image=self.spritesheet.get_image(TILESIZE*2, TILESIZE, TILESIZE, TILESIZE, 2)
+        #Attributes
         self.rect=self.image.get_rect()
         self.pos=vec(x, y)
         self.vel=direction*BLADE_SPEED
         self.rect.center=self.pos
+
+        
+            
 
     #To call specifically in blade class
     def update(self):
@@ -495,11 +554,94 @@ class Blade(Sprite):
         #Deals damage and disseapers if it hits the enemy (which is mob).
         mob_hits=pg.sprite.spritecollide(self, self.game.all_mobs, False)
         if mob_hits:
-            mob_hits[0].hp-=BLADE_DMG
+            #attributes
+            target=mob_hits[0]
+            now=pg.time.get_ticks()
+            # target.hp-=BLADE_DMG #I used it in the bottom to factor in shield
+            #If cat has shield then it won't take dmg from collision
+            if now>target.shield:
+                target.hp-= BLADE_DMG*(2 if now<self.game.player.dmg else 1) #Used a ternary operator like earlier
 
+            #To kill mob once less or equal to zero hp.
             if mob_hits[0].hp<=0:
                 mob_hits[0].kill()
             self.kill()
+
+
+            #Applying the blade timer in update
+            if self.element=="ice":
+                target.freeze=now+3000 #3 second freeze
+
+            elif self.element=="fire":
+                target.burn=now+5000 #5 second burn
+
+            elif self.element=="lightning":
+                target.slow=now+3000 #3 second slow
+
+            else:
+                if target.hp<=0:
+                    target.kill()
+                self.kill()
+
+#I will treat Jewel like the coin sprite but with some cooler attributes tied to it >:)
+class Jewel(Sprite):
+    def __init__(self, game):
+        self.groups=game.all_sprites, game.all_jewels
+        Sprite.__init__(self, self.groups)
+        self.game=game
+        self.spritesheet=Spritesheet(path.join(self.game.img_dir, "blade_spritesheet.png"))
+
+
+        #RNG picks blue, green, or RED Jewel (same as blade)
+        roll=randint(1,3)
+        if roll==1:
+            self.jewel="shield" #Blue Jewel
+            self.image=self.spritesheet.get_image(0, 0, TILESIZE, TILESIZE, 2)
+
+        elif roll==2:
+            self.jewel="heal" #Green Jewel
+            self.image=self.spritesheet.get_image(TILESIZE, 0, TILESIZE, TILESIZE, 2)
+
+        else:
+            self.jewel="dmg" #Red Jewel
+            self.image=self.spritesheet.get_image(TILESIZE*2, 0, TILESIZE, TILESIZE, 2) 
+
+        #Spawns randomly inside map
+        self.rect=self.image.get_rect()
+        self.rect.center=(randint(TILESIZE*3,WIDTH-TILESIZE*3), randint(TILESIZE*3,HEIGHT-TILESIZE*3)) #So it spawns inside the court and now where the
+        #borders are
+
+
+    #Applies the buff to the cat that touched the unique jewel.
+    def buff(self, cat):
+        now=pg.time.get_ticks()
+        if self.jewel=="shield":
+            cat.shield=now+2000 #2 second shield
+
+        elif self.jewel=="heal":
+            cat.hp=cat.hp+20 #Heals +20 hp
+
+        elif self.jewel=="dmg":
+            cat.dmg=now+4000 #4 second 2x dmg buff
+
+        
+        self.kill() #so the jewel dissappers after being picked up
+
+    #Checks whether player or mob cat touches the jewel
+    def update(self):
+        #Checks if Jewel collided with player through self.game.player.hit_rect and returns a buff if yes
+        if self.rect.colliderect(self.game.player.hit_rect):
+            self.buff(self.game.player)
+            return
+        #Checks to see if the Jewel hit the mob through mob_hits
+        mob_hits=pg.sprite.spritecollide(self, self.game.all_mobs, False)   
+        if mob_hits:
+            self.buff(mob_hits[0])
+
+            
+            
+        
+
 
 
 

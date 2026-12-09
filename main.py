@@ -17,7 +17,7 @@ from sprites import * #Importing from a different made file to access on this fi
 from settings import * #Importing from a different made file to access on this file.
 from utils import * #Importing froma  different made file to access on this file.
 from math import sin#Used to make the winning cat bounce smoothly up and down I researched on google (gemini) and reccomened me to use sin
-#as my bounce was buggy.
+#as my bounce was buggy and so it follows like a sin graph wave.
 
 '''
 
@@ -101,6 +101,7 @@ class Game:
     #Outputing a sprite/a character to controlled and outputing a wall and mob.
     def new(self):
         self.load_data('level1.txt')
+        self.jewel=pg.time.get_ticks() #Timer for Jewel
         print(self.map.data)
         #Creates sprite groups to organize and update all game objects together(super classes)
         self.all_sprites=pg.sprite.Group()
@@ -110,6 +111,7 @@ class Game:
         self.all_particles=pg.sprite.Group()
         self.all_blades=pg.sprite.Group()
         self.all_confetti=pg.sprite.Group()
+        self.all_jewels=pg.sprite.Group()
     
       
 #Enumarating from map to titles to make player and walls as a tile.
@@ -194,7 +196,14 @@ class Game:
             self.result="You lost ~mmmeow~ "
             self.score-=1
             self.playing=False
-        
+
+        #Spawns a random Jewel every 3 seconds
+        now=pg.time.get_ticks()
+        if self.player.launched and now-self.jewel>3000:
+            self.jewel=now
+            Jewel(self)
+             
+
 
     #Output of filling out the sprites with color and drawing/rendering the sprites/screen
     def draw(self):
