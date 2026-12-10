@@ -534,14 +534,16 @@ class Mob(Sprite):
             self.pos+=self.vel
 
 
-        #Asked Gemini how I would make an enemy sprite shoot randomly and it reccomended me to add a nested if statement with the attributes
+        #Asked Gemini how I would make an enemy sprite shoot randomly and it reccomended me to check my conditions like for me it would be
+        #if enemy launched, unfrozen, and off cooldown then it can shoot and normalize direction vector toward player position to make sure blade
+        #is the same speed no matter how far away the player is.
         if self.game.player.launched and now>=self.freeze and now-self.last_blade>self.blade_cooldown:
             aim_dir=self.game.player.pos-self.pos
             if aim_dir.length()>0:
                 self.last_blade=now
                 self.blade_cooldown=randint(1000,4000) #RNG blade cooldown once aim
-                Blade(self.game, self.pos.x, self.pos.y, self.vel.normalize, owner="mob") #Parameters for blade class so it fires when moving
-                self.game.shoot_snd.play #Plays sound when shooting blade
+                Blade(self.game, self.pos.x, self.pos.y, self.vel.normalize(), owner="mob") #Parameters for blade class so it fires when moving
+                self.game.shoot_snd.play() #Plays sound when shooting blade
 
 
 
@@ -553,6 +555,7 @@ class Blade(Sprite):
         self.groups=game.all_sprites, game.all_blades
         Sprite.__init__(self, self.groups)# Adds Blade to all_sprites and all_blades when fired so it will be effected by their attributes
         self.game=game
+        self.owner=owner #So each owner's blade can hit each other
         #Image for blades
         self.spritesheet=Spritesheet(path.join(self.game.img_dir, "blade_spritesheet.png"))
 
@@ -577,6 +580,7 @@ class Blade(Sprite):
         self.vel=direction*BLADE_SPEED
         self.rect.center=self.pos
 
+
         
             
 
@@ -589,22 +593,25 @@ class Blade(Sprite):
         if pg.sprite.spritecollide(self, self.game.all_walls, False):
             self.kill()
 
-        #Deals damage and disseapers if it hits the enemy (which is mob).
-        mob_hits=pg.sprite.spritecollide(self, self.game.all_mobs, False)
-        if mob_hits:
-            #attributes
-            target=mob_hits[0]
+        # #Deals damage and hits the enemy with the help of the collide method (This is mob cat). #Around used below for target
+        # mob_hits=pg.sprite.spritecollide(self, self.game.all_mobs, False)
+
+        #Picks a target based on who shot it so the blade can damage the enemy cat.
+        target=None
+        #Player attacking mob
+        if self.owner=="player":
+            mob_hits=pg.sprite.spritecollide(self, self.game.all_mobs, False)
+            if mob_hits:
+                target=mob_hits[0]
+
+        #Mob attacking Player
+        elif self.owner=="mob":
+            if self.rect.colliderect(self.game.player.hit_rect):
+                target=self.game.player
+
+        #Attributes to what happens when blade hits target
+        if target:
             now=pg.time.get_ticks()
-            # target.hp-=BLADE_DMG #I used it in the bottom to factor in shield
-            #If cat has shield then it won't take dmg from collision
-            if now>target.shield:
-                target.hp-= BLADE_DMG*(2 if now<self.game.player.dmg else 1) #Used a ternary operator like earlier
-
-            #To kill mob once less or equal to zero hp.
-            if mob_hits[0].hp<=0:
-                mob_hits[0].kill()
-            self.kill()
-
 
             #Applying the blade timer in update
             if self.element=="ice":
@@ -616,10 +623,50 @@ class Blade(Sprite):
             elif self.element=="lightning":
                 target.slow=now+3000 #3 second slow
 
-            else:
-                if target.hp<=0:
-                    target.kill()
-                self.kill()
+            if now>=target.shield:
+                #I honestly could of used a ternary operator but it was too late when I realized
+                if self.owner=="player" and now<self.game.player.dmg:
+                    target.hp-=BLADE_DMG*2
+                else:
+                    target.hp-=BLADE_DMG
+
+            #Kills target and makes blade dissappear
+            if target.hp<=0:
+                target.kill()
+            self.kill()
+        
+
+
+        #Used in top for target which consists this but now mob can also attack.
+        # if mob_hits:
+        #     #attributes
+        #     target=mob_hits[0]
+        #     now=pg.time.get_ticks()
+        #     # target.hp-=BLADE_DMG #I used it in the bottom to factor in shield
+        #     #If cat has shield then it won't take dmg from collision
+        #     if now>target.shield:
+        #         target.hp-= BLADE_DMG*(2 if now<self.game.player.dmg else 1) #Used a ternary operator like earlier
+
+        #     #To kill mob once less or equal to zero hp.
+        #     if mob_hits[0].hp<=0:
+        #         mob_hits[0].kill()
+        #     self.kill()
+
+
+            # #Applying the blade timer in update 
+            # if self.element=="ice":
+            #     target.freeze=now+3000 #3 second freeze
+
+            # elif self.element=="fire":
+            #     target.burn=now+5000 #5 second burn
+
+            # elif self.element=="lightning":
+            #     target.slow=now+3000 #3 second slow
+
+            # else:
+            #     if target.hp<=0:
+            #         target.kill()
+            #     self.kill()
 
 #I will treat Jewel like the coin sprite but with some cooler attributes tied to it >:)
 class Jewel(Sprite):
