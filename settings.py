@@ -1,11 +1,12 @@
 import pygame as pg #Importing pygame as "pg"
+from random import randint #To use RNG mechanic for blade cooldown
 #Constants used throughout all the other files to make the game
 WIDTH=1024
 HEIGHT=768
 TITLE="Cat Blade"
 TILESIZE=32
 FPS=30
-COLLISION_DMG=20
+COLLISION_DMG=10
 CAT_SCALE=3
 
 
@@ -18,6 +19,7 @@ ASH_RED=(120,30,30)
 ASH_GRAY=(80,80,80)
 BLACK=(0,0,0)
 YELLOW=(255,255,0)
+GREEN=((0,255,0))
 ARENA_LINE=(55,65,90)
 ARENA_RING=(80,120,200)
 WALL_COLOR=(70,80,105)
@@ -42,8 +44,8 @@ MOB_LAUNCH_SPEED=10
 
 #Blade settings
 BLADE_SPEED=20
-BLADE_DMG=20
-BLADE_COOLDOWN=2000 #2 second cooldown should be sufficient in between shots
+BLADE_DMG=5
+BLADE_COOLDOWN=randint(500,2500)#so it's also rng like mob
 
 #Results settings
 WIN_BG=[(100,30,120), (30,120,200), (140, 40, 200), (30, 170, 140), (200, 140, 20)] #disco colors

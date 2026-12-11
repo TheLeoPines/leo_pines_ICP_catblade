@@ -230,25 +230,24 @@ class Game:
         if self.player.hp>0:
             if self.player.hp<=25 and death_blinker:
                 pg.draw.rect(self.screen, RED, self.player.rect, 4) #Death_blinker border
-                self.draw_text(str(self.player.hp), 16, RED, self.player.rect.centerx, self.player.rect.centery-8)
+                self.draw_text(str(self.player.hp), 32, RED, self.player.rect.centerx, self.player.rect.centery-8)
             else:
-                self.draw_text(str(self.player.hp), 16, WHITE, self.player.rect.centerx, self.player.rect.centery-8)
+                self.draw_text(str(self.player.hp), 32, GREEN, self.player.rect.centerx, self.player.rect.centery-8)
         
 
 
 
         for mob in self.all_mobs: #sprite group/super class
             if mob.hp>0:
-                self.draw_text(str(mob.hp),16, WHITE, mob.rect.centerx, mob.rect.centery-8)
+                self.draw_text(str(mob.hp),32, GREEN, mob.rect.centerx, mob.rect.centery-8)
 
 
-        
 
-        #Displays FPS and current match score.
-        self.draw_text(f"Frames per second:{1/self.dt}", 24, WHITE, WIDTH/2, HEIGHT/4) #I will keep this for now....
-        # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7) #not needed as no coins
-        self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/9)
-        # self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12) #doesn't make sense to have
+        # #Displays FPS and current match score. #I don't need this anymore
+        # self.draw_text(f"Frames per second:{1/self.dt}", 24, WHITE, WIDTH/2, HEIGHT/4) #I will keep this for now....
+        # # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7) #not needed as no coins
+        # self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/9)
+        # # self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12) #doesn't make sense to have
         pg.display.flip()
 
     #Pauses the game, shows the result, and waits for any key press to restart.
@@ -318,7 +317,16 @@ class Game:
                              self.draw_text("Press any key or click to start a new match", 24, WHITE, WIDTH/2, HEIGHT*0.80)
             pg.display.flip()
         pg.mixer.stop() #Stops the music once a new round begins
-    
+
+
+    #Tuturial/instruction screen shown once game opens by using wait loops
+    def start_screen(self):
+         self.screen.fill(BGCOLOR)
+         self.draw_text("CAT BLADE", 64, YELLOW, WIDTH/2, 50)
+         self.draw_text("You are the cutie patootie pookie wookie gray cat! Defeat the Black Cat!", 26, WHITE, WIDTH/2, 150)
+
+         self.draw_text()
+         
 #This runs the game
 if __name__ == "__main__":
     g=Game()

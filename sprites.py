@@ -449,7 +449,7 @@ class Mob(Sprite):
             self.shield=0 #Timer when shield ends
             self.dmg=0 #Timer when 2x dmg boost ends
             self.last_blade=pg.time.get_ticks() #as the mob needs to follow the timer when using the blade
-            self.blade_cooldown=randint(1000,5000) #The mob's blade cooldown will be tied to RNG so it's difficulty changes
+            self.blade_cooldown=randint(100,2500) #The mob's blade cooldown will be tied to RNG (1/10 second to 2.5 seconds) so it's difficulty changes
             print("mob initialized")
             print(self.rect.x)
             print(self.rect.y)
@@ -528,7 +528,7 @@ class Mob(Sprite):
             pass #Does nothing when checking if cat is not frozen during the time
         #lightning blade slows cat
         elif now<self.slow:
-            self.pos+=self.vel*0.2
+            self.pos+=self.vel*0.5 #Half the velocity if hit by lightning blade
 
         else:
             self.pos+=self.vel
@@ -559,7 +559,7 @@ class Blade(Sprite):
         #Image for blades
         self.spritesheet=Spritesheet(path.join(self.game.img_dir, "blade_spritesheet.png"))
 
-        #Randomly picks 1 out of 3 blade types to shoot with unique attributes to it.
+        #Randomly picks 1 out of 3 blade types to shoot with unique attributes to it by using if statements
         random_blade=randint(1,3)
         #Ice blade
         if random_blade==1:
@@ -615,13 +615,13 @@ class Blade(Sprite):
 
             #Applying the blade timer in update
             if self.element=="ice":
-                target.freeze=now+3000 #3 second freeze
+                target.freeze=now+1000 #1 second freeze
 
             elif self.element=="fire":
                 target.burn=now+5000 #5 second burn
 
             elif self.element=="lightning":
-                target.slow=now+3000 #3 second slow
+                target.slow=now+2000 #2 second slow
 
             if now>=target.shield:
                 #I honestly could of used a ternary operator but it was too late when I realized
@@ -677,7 +677,7 @@ class Jewel(Sprite):
         self.spritesheet=Spritesheet(path.join(self.game.img_dir, "blade_spritesheet.png"))
 
 
-        #RNG picks blue, green, or RED Jewel (same as blade)
+        #RNG picks blue, green, or RED Jewel (same as blade code structure)
         roll=randint(1,3)
         if roll==1:
             self.jewel="shield" #Blue Jewel
@@ -701,13 +701,13 @@ class Jewel(Sprite):
     def buff(self, cat):
         now=pg.time.get_ticks()
         if self.jewel=="shield":
-            cat.shield=now+2000 #2 second shield
+            cat.shield=now+1000 #1 second shield
 
         elif self.jewel=="heal":
-            cat.hp=cat.hp+20 #Heals +20 hp
+            cat.hp=cat.hp+10 #Heals +10 hp
 
         elif self.jewel=="dmg":
-            cat.dmg=now+4000 #4 second 2x dmg buff
+            cat.dmg=now+2000 #4 second 2x dmg buff
 
         
         self.kill() #so the jewel dissappers after being picked up
