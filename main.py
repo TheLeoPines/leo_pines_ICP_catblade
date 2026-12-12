@@ -221,8 +221,10 @@ class Game:
         #I asked Gemini how would I make an aim indacator disseaper after an event occurs(launches) and
         #told me to add a if not statement. This also draws the aim indacator so it hits two birds in one stone.
         if not self.player.launched:
+            rgb = pg.Color(0) #Will apply RBG to everything I can think of now as its visual appealing lol and I learned it from Tuterial function
+            rgb.hsva = ((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
             mouse_pos=pg.mouse.get_pos()
-            pg.draw.line(self.screen, RED, self.player.rect.center, mouse_pos,3)
+            pg.draw.line(self.screen, rgb, self.player.rect.center, mouse_pos,3)
 
 
         #Asked Gemini how I would make the hp indicator follow the ball and it told me to just center it using a if and for statement with five 
@@ -232,14 +234,20 @@ class Game:
                 pg.draw.rect(self.screen, RED, self.player.rect, 4) #Death_blinker border
                 self.draw_text(str(self.player.hp), 32, RED, self.player.rect.centerx, self.player.rect.centery-8)
             else:
-                self.draw_text(str(self.player.hp), 32, GREEN, self.player.rect.centerx, self.player.rect.centery-8)
+                #To apply rbg learned from Gemini when making Tutorial Page.
+                rgb = pg.Color(0)
+                rgb.hsva = ((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
+                self.draw_text(str(self.player.hp), 32, rgb, self.player.rect.centerx, self.player.rect.centery-8)
         
 
 
 
         for mob in self.all_mobs: #sprite group/super class
             if mob.hp>0:
-                self.draw_text(str(mob.hp),32, GREEN, mob.rect.centerx, mob.rect.centery-8)
+                #To apply RBG learned from Gemini when making tutorial page.
+                rgb = pg.Color(0)
+                rgb.hsva = ((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
+                self.draw_text(str(mob.hp),32, rgb, mob.rect.centerx, mob.rect.centery-8)
 
 
 
@@ -319,18 +327,43 @@ class Game:
         pg.mixer.stop() #Stops the music once a new round begins
 
 
-    #Tuturial/instruction screen shown once game opens by using wait loops
-    def start_screen(self):
-         self.screen.fill(BGCOLOR)
-         self.draw_text("CAT BLADE", 64, YELLOW, WIDTH/2, 50)
-         self.draw_text("You are the cutie patootie pookie wookie gray cat! Defeat the Black Cat!", 26, WHITE, WIDTH/2, 150)
-
-         self.draw_text()
+    #Tutorial/instruction screen shown once game opens by using wait loops
+    def Tutorial_screen(self):
+        #For the tutorial screen to wait until player is ready to begin
+            waiting=True
+            while waiting:
+                self.clock.tick(FPS)
+                for event in pg.event.get():
+                    if event.type==pg.QUIT:
+                        waiting=False
+                        self.running=False
          
+                    if event.type==pg.KEYUP or event.type==pg.MOUSEBUTTONDOWN:
+                        waiting=False
+
+                #Instructions part but visual appealing!
+                rgb=pg.Color(0) #Asked Gemini if pygame has an in built rgb rainbow effect and it does by giving me this and hsva function
+                #Then it told me to cycles the rainbow each frame using hsva which just stands for Hue, Saturation, Value, and Alpha that descbribes color
+                #that transfers to RGB.
+                rgb.hsva=((pg.time.get_ticks()//10)%360, 100, 100, 100) 
+                self.screen.fill(BGCOLOR)
+                self.draw_text("CAT BLADE", 64, rgb, WIDTH/2, 50)
+                self.draw_text("You are the cutie patootie pookie wookie gray cat! Defeat the viscous black cat!", 26, WHITE, WIDTH/2, 150)
+                self.draw_text("CONTROLS:", 36, rgb, WIDTH/2, 200)
+                self.draw_text("Move mouse to aim and left click to launch", 22, WHITE, WIDTH/2, 250)
+                self.draw_text("Press Space while moving to shoot a random blade (cooldown varies and you cannot aim!)", 20, WHITE, WIDTH/2, 300)
+                self.draw_text("ELEMENTAL BLADES (RNG based):", 36, rgb, WIDTH/2, 360)
+                self.draw_text("Ice = Freeze 1s   |   Fire = Burn 5s   |   Lightning = Slow 2s", 30, WHITE, WIDTH/2, 400)
+                self.draw_text("ARENA JEWEL PICKUPS:", 36, rgb, WIDTH/2, 465)
+                self.draw_text("Blue = 1s Shield   |  Green = +10 HP   |    Red = 4s 2x Damage", 22, WHITE, WIDTH / 2, 505)
+                self.draw_text("PRESS ANY KEY OR CLICK TO START!", 50, RED, WIDTH/2, 600)
+                pg.display.flip()
+
 #This runs the game
 if __name__ == "__main__":
     g=Game()
 
+g.Tutorial_screen() #Shows tutorial before the first match is runned but after game is initiated
 #To run the game without the program quitting.
 while g.running:
      g.new()

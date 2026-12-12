@@ -502,7 +502,7 @@ class Mob(Sprite):
         # self.rect.y=self.y
         self.animate()
         #Mob waits until player is ready...or at least when it's initialized which is fine for now
-        if not self.game.player:
+        if not self.game.player.launched:
             self.rect.center=self.pos
             return
         # self.chase(self.game.player) #Chase is not needed anymore 
