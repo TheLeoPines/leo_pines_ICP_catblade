@@ -197,9 +197,9 @@ class Game:
             self.score-=1
             self.playing=False
 
-        #Spawns a random Jewel every 3 seconds
+        #Spawns a random Jewel every 1.5 seconds
         now=pg.time.get_ticks()
-        if self.player.launched and now-self.jewel>3000:
+        if self.player.launched and now-self.jewel>1500:
             self.jewel=now
             Jewel(self)
              
@@ -214,6 +214,9 @@ class Game:
         pg.draw.line(self.screen,ARENA_LINE,(WIDTH/2,0), (WIDTH/2,HEIGHT),3) #Center dividing 
         pg.draw.circle(self.screen, ARENA_LINE, (WIDTH/2,HEIGHT/2), 180, 4) #Battle ring
         pg.draw.circle(self.screen, ARENA_LINE, (WIDTH/2,HEIGHT/2), 60, 4) #Inner center
+        rgb=pg.Color(0)
+        rgb.hsva=((pg.time.get_ticks()//10)%360, 100, 100, 100)
+        self.draw_text("CAT BLADE", 40, rgb, WIDTH/2, 38)#Title of game on match while playing
         self.all_sprites.draw(self.screen)
         death_blinker=(pg.time.get_ticks()//200)%2==0 #Every 200ms or longer depending on whether I want to give the user epilepsy...which I don't...
 
@@ -235,8 +238,8 @@ class Game:
                 self.draw_text(str(self.player.hp), 32, RED, self.player.rect.centerx, self.player.rect.centery-8)
             else:
                 #To apply rbg learned from Gemini when making Tutorial Page.
-                rgb = pg.Color(0)
-                rgb.hsva = ((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
+                rgb=pg.Color(0)
+                rgb.hsva=((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
                 self.draw_text(str(self.player.hp), 32, rgb, self.player.rect.centerx, self.player.rect.centery-8)
         
 
@@ -355,7 +358,7 @@ class Game:
                 self.draw_text("ELEMENTAL BLADES (RNG based):", 36, rgb, WIDTH/2, 360)
                 self.draw_text("Ice = Freeze 1s   |   Fire = Burn 5s   |   Lightning = Slow 2s", 30, WHITE, WIDTH/2, 400)
                 self.draw_text("ARENA JEWEL PICKUPS:", 36, rgb, WIDTH/2, 465)
-                self.draw_text("Blue = 1s Shield   |  Green = +10 HP   |    Red = 4s 2x Damage", 22, WHITE, WIDTH / 2, 505)
+                self.draw_text("Blue = 1.2s Shield   |  Green = +10 HP   |    Red = 2s 2x Damage", 22, WHITE, WIDTH / 2, 505)
                 self.draw_text("PRESS ANY KEY OR CLICK TO START!", 50, RED, WIDTH/2, 600)
                 pg.display.flip()
 

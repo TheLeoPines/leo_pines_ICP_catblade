@@ -251,6 +251,18 @@ class Player(Sprite):
                 # mob_hits[0].hp-=COLLISION_DMG #Same for mob but mob_hits is a list so makes sense for it to be the first hit. #Same-I have it on the bottom.
                 mob_hits[0].vel*=-1 #Mob bounces backwards after collision like player
 
+                #When debugging I noticed collide_with_walls only push player and not mob which led to the player clipping through when the wall and mob
+                #collided with wall and each other so I made it so it will push BOTH cats.
+                #Asked Gemini how I would start and reccomened me a 360 degree push-apart vector bounce so BOTH cats separate and bounce cleanly on impact.
+                catpush_dir=self.pos-mob_hits[0].pos
+                if catpush_dir.length()>0:
+                    catpush_dir=catpush_dir.normalize()
+                    self.pos+=catpush_dir*10
+                    mob_hits[0].pos-=catpush_dir*12
+                    self.vel=catpush_dir*self.vel.length()
+                    mob_hits[0].vel=-catpush_dir*mob_hits[0].vel.length()
+                self.game.wall_snd.play()
+
                 #Applying shield and dmg and asked gemini how I would make it so the dmg boost won't work on the shield in pygame and 
                 # it reccomened me to use an if and else statement inside the expression (ternary operator) and it didn't cross my mind that I can
                 #add a conditional expression in my calculation.
@@ -449,7 +461,7 @@ class Mob(Sprite):
             self.shield=0 #Timer when shield ends
             self.dmg=0 #Timer when 2x dmg boost ends
             self.last_blade=pg.time.get_ticks() #as the mob needs to follow the timer when using the blade
-            self.blade_cooldown=randint(100,2500) #The mob's blade cooldown will be tied to RNG (1/10 second to 2.5 seconds) so it's difficulty changes
+            self.blade_cooldown=randint(100,1500) #The mob's blade cooldown will be tied to RNG (1/10 second to 1.5 seconds) so it's difficulty changes
             print("mob initialized")
             print(self.rect.x)
             print(self.rect.y)
@@ -701,13 +713,13 @@ class Jewel(Sprite):
     def buff(self, cat):
         now=pg.time.get_ticks()
         if self.jewel=="shield":
-            cat.shield=now+1000 #1 second shield
+            cat.shield=now+1200 #1.2 second shield
 
         elif self.jewel=="heal":
             cat.hp=cat.hp+10 #Heals +10 hp
 
         elif self.jewel=="dmg":
-            cat.dmg=now+2000 #4 second 2x dmg buff
+            cat.dmg=now+2000 #2 second 2x dmg buff
 
         
         self.kill() #so the jewel dissappers after being picked up
