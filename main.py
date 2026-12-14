@@ -68,6 +68,7 @@ class Game:
         self.clock=pg.time.Clock()
         self.high_score=0
         self.score=0
+        self.warned=False #So the spam warning only appears once per game and not round so it's not repititive.
 
     #Loads external game files like images and audios and etc...
     def load_data(self,map):
@@ -233,24 +234,44 @@ class Game:
         #Asked Gemini how I would make the hp indicator follow the ball and it told me to just center it using a if and for statement with five 
         #parameters for the draw_text:HP, font, color, x position, and y position. The rest I just integrated myself. Same goes for other indicators
         if self.player.hp>0:
+            #To set dimensions of health bar
+            bar_x=self.player.rect.centerx-50
+            bar_y=self.player.rect.top-15
+            pg.draw.rect(self.screen, RED, (bar_x, bar_y, 100, 10))
+            pg.draw.rect(self.screen, GREEN, (bar_x, bar_y, self.player.hp, 10))
+            #When cat is low hp it will blinker red
             if self.player.hp<=25 and death_blinker:
                 pg.draw.rect(self.screen, RED, self.player.rect, 4) #Death_blinker border
-                self.draw_text(str(self.player.hp), 32, RED, self.player.rect.centerx, self.player.rect.centery-8)
+                self.draw_text(f"HP: {self.player.hp}", 24, RED, self.player.rect.centerx, self.player.rect.bottom+2)
             else:
-                #To apply rbg learned from Gemini when making Tutorial Page.
+                #To have a number also below the cat by applying rbg learned from Gemini when making Tutorial Page.
                 rgb=pg.Color(0)
                 rgb.hsva=((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
-                self.draw_text(str(self.player.hp), 32, rgb, self.player.rect.centerx, self.player.rect.centery-8)
-        
+                self.draw_text(f"HP: {self.player.hp}", 24, rgb, self.player.rect.centerx, self.player.rect.bottom+2)
+        #To apply the same to mob by copying the same attirubtes over and just tweaking varaible names
+        for mob in self.all_mobs: #I should probably make it self.mob but I don't want to tweak the groups already set by Mr. Cozort as I plan for one mob.
+             if mob.hp>0:
+                bar_x=mob.rect.centerx-50
+                bar_y=mob.rect.top-15
+                #Health bar
+                pg.draw.rect(self.screen, RED, (bar_x, bar_y, 100, 10))
+                pg.draw.rect(self.screen, GREEN, (bar_x, bar_y, mob.hp, 10))
+                #Rgb health below
+                rgb=pg.Color(0)
+                rgb.hsva=((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
+                self.draw_text(f"HP: {mob.hp}", 24, rgb, mob.rect.centerx, mob.rect.bottom+2)
 
+        #Actually calling the spam warning made in sprites so player doesn't spam.
+        if pg.time.get_ticks()<self.player.spam_warning:
+             self.draw_text("By the way...missing a blade cost 5 hp...so you better not miss!~meow!", 28, RED, WIDTH/2, HEIGHT-65)
 
-
-        for mob in self.all_mobs: #sprite group/super class
-            if mob.hp>0:
-                #To apply RBG learned from Gemini when making tutorial page.
-                rgb = pg.Color(0)
-                rgb.hsva = ((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
-                self.draw_text(str(mob.hp),32, rgb, mob.rect.centerx, mob.rect.centery-8)
+        #Already copied and tweaked above
+        # for mob in self.all_mobs: #sprite group/super class
+        #     if mob.hp>0:
+        #         #To apply RBG learned from Gemini when making tutorial page.
+        #         rgb = pg.Color(0)
+        #         rgb.hsva = ((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
+        #         self.draw_text(str(mob.hp),32, rgb, mob.rect.centerx, mob.rect.centery-8)
 
 
 

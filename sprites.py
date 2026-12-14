@@ -84,6 +84,9 @@ class Player(Sprite):
         self.slow=0 #Timer when lightning blade slow ends
         self.burn=0 #Timer when fire blade burn ends
         self.burn_tick=0 #Timer when fire blade burn tick ends
+        #Just so it can count how much dmg the player lost from missing and warns how you take 5 dmg if you miss...due to spamming lol
+        self.miss_dmg=0
+        self.spam_warning=0
         print('player instantiated')
         print(self.pos)
         # self.vx, self.vy=0,0
@@ -603,6 +606,14 @@ class Blade(Sprite):
 
         #Disseapers if it hits the walls
         if pg.sprite.spritecollide(self, self.game.all_walls, False):
+            #So not only blade will disseaper but will damage the player by 5 to prevent spam/the need to time it when shooting.
+            #Will now even warn player that you lose 5 hp if you miss
+            if self.owner=="player":
+                self.game.player.hp-=5
+                self.game.player.miss_dmg+=5
+            if self.game.player.miss_dmg>=20 and not self.game.warned:
+                self.game.player.spam_warning=pg.time.get_ticks()+5000 #Warns for 5 seconds  
+                self.game.warned=True #So it's a one time thing per game launch, not round! 
             self.kill()
 
         # #Deals damage and hits the enemy with the help of the collide method (This is mob cat). #Around used below for target
