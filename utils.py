@@ -12,9 +12,8 @@ class Map:
                 self.data.append(line.strip())
         self.tilewidth=len(self.data[0])
         self.tileheight=len(self.data)
-        self.width=self.tilewidth * TILESIZE
+        self.width=self.tilewidth*TILESIZE
         self.height=self.tileheight*TILESIZE
-        print('map instantiated')
 #Making a Spritesheet class in main.py for specific sprite frames and so I don't have 20 different files in one folder but rather all in one FILE.
 #Pretty convenient:)
 class Spritesheet:

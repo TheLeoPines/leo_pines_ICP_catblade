@@ -48,10 +48,16 @@ FREEDOM: You can go any direction you want and choose any cat you want and shoot
 (without any pay wall or experience behind it). The game is free to access.
 
 DESIGN GOALS: A mouse controlled aim indicator, a one time launch per round and shoot projectiles mechanism,
-ricochet physics(like the DVD animation or ball vs ball), and a health/damage system with a match ending animation or cutscene.
+ricochet physics(like the DVD animation or ball vs ball), unique powerups, and a health/damage system with a match ending animation or cutscene.
+
+ALPHA ADDITIONS: Open arena map, 360° mouse-controlled aim indicator, one-time launch
+using normalized vectors, and ball vs ball wall/mob ricochet collision physics.
 
 BETA ADDITIONS: HP/damage system with low-HP blink, Spacebar blade projectile with cooldown,
 custom spritesheets/arena, and animated win/lose/tie cutscenes with audio.
+
+FINAL RELEASE ADDITIONS: Elemental Blade status effects (Ice/Fire/Lightning), random Arena Jewel pickups,
+Mob RNG blade shooting, RGB Tutorial screen, visual HP bars, and anti-spam miss penalty.
 
 '''
 #Making the class game that uses all the mechanincs to make it
@@ -61,7 +67,6 @@ class Game:
         pg.init()
         pg.mixer.init()
         self.screen=pg.display.set_mode((WIDTH, HEIGHT))
-        print("game initialized...")
         pg.display.set_caption(TITLE)
         self.running=True 
         self.playing=True
@@ -87,23 +92,22 @@ class Game:
         try:
             with open(self.game_save_file,'x',encoding="utf-8") as file:
                 file.write("Hello!")
-            print("file created succesfully!")
 
         except FileExistsError:
-            print("File already exists")
+            pass  
+             
         #Tries to read score to new made file and if nothing to read then set to 0 until updated
         with open(self.game_save_file,'r') as file:
             try:
                 self.high_score=int(file.read())
             except:
+                 pass
                 # self.high_score=0
-                print("high score set to zero")
 
     #Outputing a sprite/a character to controlled and outputing a wall and mob.
     def new(self):
         self.load_data('level1.txt')
         self.jewel=pg.time.get_ticks() #Timer for Jewel
-        print(self.map.data)
         #Creates sprite groups to organize and update all game objects together(super classes)
         self.all_sprites=pg.sprite.Group()
         self.all_walls=pg.sprite.Group()
@@ -114,7 +118,7 @@ class Game:
         self.all_confetti=pg.sprite.Group()
         self.all_jewels=pg.sprite.Group()
     
-      
+    
 #Enumarating from map to titles to make player and walls as a tile.
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
@@ -133,10 +137,6 @@ class Game:
         #Background music
         pg.mixer.music.load(path.join(self.snd_dir,"Background_music.mp3"))
         pg.mixer.music.play(loops=-1)
-
-
-                
-
 
 
     #Main game loop-tracks, runs, and draws
@@ -200,7 +200,7 @@ class Game:
 
         #Spawns a random Jewel every 1.5 seconds
         now=pg.time.get_ticks()
-        if self.player.launched and now-self.jewel>1500:
+        if self.player.launched and now-self.jewel>1500 and len(self.all_jewels)<6:#Ethan Dang reccomended me to cap out the jewels/health but I want overflow.
             self.jewel=now
             Jewel(self)
              
@@ -225,7 +225,7 @@ class Game:
         #I asked Gemini how would I make an aim indacator disseaper after an event occurs(launches) and
         #told me to add a if not statement. This also draws the aim indacator so it hits two birds in one stone.
         if not self.player.launched:
-            rgb = pg.Color(0) #Will apply RBG to everything I can think of now as its visual appealing lol and I learned it from Tuterial function
+            rgb = pg.Color(0) #Will apply RGB to everything I can think of now as its visual appealing lol and I learned it from Tuterial function
             rgb.hsva = ((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
             mouse_pos=pg.mouse.get_pos()
             pg.draw.line(self.screen, rgb, self.player.rect.center, mouse_pos,3)
@@ -244,7 +244,7 @@ class Game:
                 pg.draw.rect(self.screen, RED, self.player.rect, 4) #Death_blinker border
                 self.draw_text(f"HP: {self.player.hp}", 24, RED, self.player.rect.centerx, self.player.rect.bottom+2)
             else:
-                #To have a number also below the cat by applying rbg learned from Gemini when making Tutorial Page.
+                #To have a number also below the cat by applying RGB learned from Gemini when making Tutorial Page.
                 rgb=pg.Color(0)
                 rgb.hsva=((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
                 self.draw_text(f"HP: {self.player.hp}", 24, rgb, self.player.rect.centerx, self.player.rect.bottom+2)
@@ -256,7 +256,7 @@ class Game:
                 #Health bar
                 pg.draw.rect(self.screen, RED, (bar_x, bar_y, 100, 10))
                 pg.draw.rect(self.screen, GREEN, (bar_x, bar_y, mob.hp, 10))
-                #Rgb health below
+                #RGB health below
                 rgb=pg.Color(0)
                 rgb.hsva=((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
                 self.draw_text(f"HP: {mob.hp}", 24, rgb, mob.rect.centerx, mob.rect.bottom+2)
@@ -268,10 +268,10 @@ class Game:
         #Already copied and tweaked above
         # for mob in self.all_mobs: #sprite group/super class
         #     if mob.hp>0:
-        #         #To apply RBG learned from Gemini when making tutorial page.
+        #         #To apply RGB learned from Gemini when making tutorial page.
         #         rgb = pg.Color(0)
         #         rgb.hsva = ((pg.time.get_ticks() // 10) % 360, 100, 100, 100)
-        #         self.draw_text(str(mob.hp),32, rgb, mob.rect.centerx, mob.rect.centery-8)
+        #         self.draw_text(str(mob.hp),32, RGB, mob.rect.centerx, mob.rect.centery-8)
 
 
 
@@ -366,13 +366,13 @@ class Game:
                         waiting=False
 
                 #Instructions part but visual appealing!
-                rgb=pg.Color(0) #Asked Gemini if pygame has an in built rgb rainbow effect and it does by giving me this and hsva function
+                rgb=pg.Color(0) #Asked Gemini if pygame has an in built RGB rainbow effect and it does by giving me this and hsva function
                 #Then it told me to cycles the rainbow each frame using hsva which just stands for Hue, Saturation, Value, and Alpha that descbribes color
                 #that transfers to RGB.
                 rgb.hsva=((pg.time.get_ticks()//10)%360, 100, 100, 100) 
                 self.screen.fill(BGCOLOR)
                 self.draw_text("CAT BLADE", 64, rgb, WIDTH/2, 50)
-                self.draw_text("You are the cutie patootie pookie wookie gray cat! Defeat the viscous black cat!", 26, WHITE, WIDTH/2, 150)
+                self.draw_text("You are the cutie patootie pookie wookie gray cat! Defeat the vicious black cat!", 26, WHITE, WIDTH/2, 150)
                 self.draw_text("CONTROLS:", 36, rgb, WIDTH/2, 200)
                 self.draw_text("Move mouse to aim and left click to launch", 22, WHITE, WIDTH/2, 250)
                 self.draw_text("Press Space while moving to shoot a random blade (cooldown varies and you cannot aim!)", 20, WHITE, WIDTH/2, 300)

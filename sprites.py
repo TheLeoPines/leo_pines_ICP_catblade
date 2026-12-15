@@ -87,8 +87,6 @@ class Player(Sprite):
         #Just so it can count how much dmg the player lost from missing and warns how you take 5 dmg if you miss...due to spamming lol
         self.miss_dmg=0
         self.spam_warning=0
-        print('player instantiated')
-        print(self.pos)
         # self.vx, self.vy=0,0
         # self.x=x*TILESIZE
         # self.y=y*TILESIZE
@@ -147,7 +145,6 @@ class Player(Sprite):
 
             #Avoids dividing by zero if mouse is on the position of the player
             if aim_dir.length()>0:
-                print(aim_dir)#debugged aim_dir
                 self.vel=aim_dir*PLAYER_LAUNCH_SPEED 
                 self.launched=True
 
@@ -342,9 +339,6 @@ class Wall(Sprite):
             self.y=y*TILESIZE
             self.rect.x=self.x
             self.rect.y=self.y
-            # print("wall initialized")
-            # print(self.rect.x)
-            # print(self.rect.y)
 # Making a particle class to call in main.py to make the particles.
 class Particle(Sprite):
     def __init__(self,game,x,y):
@@ -364,9 +358,6 @@ class Particle(Sprite):
             #A cooldown timer that ticks when the particle is generated
             self.countdown=Timer()
             self.countdown.event_time=floor(pg.time.get_ticks()/1000)
-            print(self.rect.x)
-            print(self.rect.y)
-            print(str(len(self.game.all_particles)))
     # Checks whether after a certain amount of time it will kill the particle and so it scatters around.
     def update(self):
         # self.countdown.ticking()
@@ -377,7 +368,7 @@ class Particle(Sprite):
         #If countdown is bigger than giving time one initiated then it kills the particle.
         if self.countdown.get_delta()>0.5:
             self.kill()
-            print("NOOO:(")
+
 
 # Making a confetti class to call in main.py to make the confetti for the winning cat cutscene.
 # Similar to Particle, but falls straight down and wraps back to the top.
@@ -418,8 +409,6 @@ class Coin(Sprite):
         self.y = y*TILESIZE
         self.rect.x = self.x
         self.rect.y = self.y
-        print(self.rect.x)
-        print(self.rect.y)
 #Making a Mob class to input a mob sprite when called in main.py
 class Mob(Sprite):
     def __init__(self,game,x,y):
@@ -465,9 +454,6 @@ class Mob(Sprite):
             self.dmg=0 #Timer when 2x dmg boost ends
             self.last_blade=pg.time.get_ticks() #as the mob needs to follow the timer when using the blade
             self.blade_cooldown=randint(100,1500) #The mob's blade cooldown will be tied to RNG (1/10 second to 1.5 seconds) so it's difficulty changes
-            print("mob initialized")
-            print(self.rect.x)
-            print(self.rect.y)
     #Cycles mob animation frames (to animate the mob basically)
     def animate(self):
         # use the time element to get now
@@ -597,7 +583,7 @@ class Blade(Sprite):
 
 
         
-            
+
 
     #To call specifically in blade class
     def update(self):
