@@ -1,3 +1,7 @@
+#Sources:
+#Gemini (https://gemini.google.com)-debugging, pygame concepts (HSVA, sin bounce, vectors, collision push-apart, and ternary operators)
+#CS50 AI (https://cs50.ai)-questions about pygame code structures
+#OpenGameArt: https://opengameart.org-All images and audios
 #CREDITS:
 #Code inspired by game dev Chris Bradfield who was inspired by Notch
 #Images:
@@ -10,6 +14,7 @@
 #Winning music audio by Fupi disco audio in opengameart.org
 #Losing music audio by MouthlessGames sad audio in opengameart.org
 #Tying music audio by Alex_089 sad audio in opengameart.org
+
 
 import pygame as pg #Importing pygame as "pg"
 from os import path

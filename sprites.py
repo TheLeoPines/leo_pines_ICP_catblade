@@ -606,6 +606,7 @@ class Blade(Sprite):
         # mob_hits=pg.sprite.spritecollide(self, self.game.all_mobs, False)
 
         #Picks a target based on who shot it so the blade can damage the enemy cat.
+        #Idea came from Gemini when asking how to reuse Blade for both cats so enemy cat doesn't hit itself
         target=None
         #Player attacking mob
         if self.owner=="player":
